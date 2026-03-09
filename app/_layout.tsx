@@ -1,24 +1,37 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from '@react-navigation/native';
-import { Stack } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
-import 'react-native-reanimated';
-
-import { useColorScheme } from '@/hooks/use-color-scheme';
-
-export const unstable_settings = {
-  anchor: '(tabs)',
-};
+import { Slot } from 'expo-router';
+import { View, StyleSheet, useWindowDimensions } from 'react-native';
+import Sidebar from '../components/Sidebar';
+import Header from '../components/Header';
 
 export default function RootLayout() {
-  const colorScheme = useColorScheme();
+  const { width } = useWindowDimensions();
+  const isDesktop = width >= 768;
 
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <Stack>
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen name="modal" options={{ presentation: 'modal', title: 'Modal' }} />
-      </Stack>
-      <StatusBar style="auto" />
-    </ThemeProvider>
+    <View style={styles.container}>
+      {isDesktop && <Sidebar />}
+      <View style={styles.main}>
+        <Header />
+        <View style={styles.content}>
+          <Slot />
+        </View>
+      </View>
+    </View>
   );
 }
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    flexDirection: 'row',
+    backgroundColor: '#f5f7fa',
+  },
+  main: {
+    flex: 1,
+    flexDirection: 'column',
+  },
+  content: {
+    flex: 1,
+    overflow: 'hidden',
+  },
+});
